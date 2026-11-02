@@ -3,6 +3,19 @@
 {% block title %}Riwayat transaksi{% endblock %}
 {% block content %}
 <div class="appbar"><h1>Riwayat transaksi</h1></div>
+<form method="get" class="filters noprint">
+  <input class="full" type="search" name="q" value="{{ f.q }}" placeholder="Cari keterangan atau kategori">
+  <select name="kategori"><option value="">Semua kategori</option>
+    {% for k in kategori %}<option value="{{ k.id_kategori }}" {{ 'selected' if f.kategori|string == k.id_kategori|string }}>{{ k.nama_kategori }}</option>{% endfor %}</select>
+  <select name="periode"><option value="">Semua bulan</option>
+    {% for p in periode_list %}<option value="{{ p }}" {{ 'selected' if f.periode == p }}>{{ p }}</option>{% endfor %}</select>
+  <select name="jenis"><option value="">Semua jenis</option>
+    <option value="pengeluaran" {{ 'selected' if f.jenis == 'pengeluaran' }}>Pengeluaran</option>
+    <option value="pemasukan" {{ 'selected' if f.jenis == 'pemasukan' }}>Pemasukan</option></select>
+  <button class="btn sm" style="margin:0;padding:11px" type="submit">Terapkan</button>
+</form>
+<p class="muted" style="margin:10px 0 6px">{{ daftar|length }} transaksi ditemukan.
+  {% if f.q or f.kategori or f.periode or f.jenis %}<a href="{{ url_for('riwayat.index') }}">Reset filter</a>{% endif %}</p>
 <div class="card">
   {% for t in daftar %}
   <div class="item">

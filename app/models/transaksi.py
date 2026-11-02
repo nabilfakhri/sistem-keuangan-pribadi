@@ -23,8 +23,28 @@ def hapus(db, id_transaksi):
     db.commit()
 
 
-def daftar(db, id_pengguna):
-    """Seluruh transaksi milik pengguna, terbaru di atas."""
-    return db.execute(
-        "SELECT t.*, k.nama_kategori FROM transaksi t JOIN kategori k ON k.id_kategori = t.id_kategori "
-        "WHERE t.id_pengguna = ? ORDER BY t.tanggal DESC, t.id_transaksi DESC", (id_pengguna,)).fetchall()
+def daftar(db, id_pengguna, q="", id_kategori="", periode="", jenis=""):
+    """Transaksi milik pengguna (terbaru di atas) dengan pencarian dan filter opsional."""
+    sql = ("SELECT t.*, k.nama_kategori FROM transaksi t JOIN kategori k ON k.id_kategori = t.id_kategori "
+           "WHERE t.id_pengguna = ?")
+    params = [id_pengguna]
+    if q:
+        sql += " AND (t.keterangan LIKE ? OR k.nama_kategori LIKE ?)"
+        params += [f"%{q}%", f"%{q}%"]
+    if id_kategori:
+        sql += " AND t.id_kategori = ?"
+        params.append(id_kategori)
+    if periode:
+        sql += " AND substr(t.tanggal,1,7) = ?"
+        params.append(periode)
+    if jenis in ("pemasukan", "pengeluaran"):
+        sql += " AND t.jenis_transaksi = ?"
+        params.append(jenis)
+    sql += " ORDER BY t.tanggal DESC, t.id_transaksi DESC"
+    return db.execute(sql, params).fetchall()
+
+
+def daftar_periode(db, id_pengguna):
+    return [r[0] for r in db.execute(
+        "SELECT DISTINCT substr(tanggal,1,7) FROM transaksi WHERE id_pengguna = ? ORDER BY 1 DESC",
+        (id_pengguna,))]
