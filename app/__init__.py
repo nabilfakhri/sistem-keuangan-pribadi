@@ -19,8 +19,8 @@ def create_app(test_config=None):
     app.jinja_env.filters["rupiah"] = rupiah
     app.jinja_env.filters["rupiah_teks"] = lambda t: rupiah(parse_jumlah(t))
 
-    from .routes import auth, dashboard, kategori, orangtua, riwayat, transaksi
-    for modul in (auth, dashboard, kategori, orangtua, riwayat, transaksi):
+    from .routes import anggaran, auth, dashboard, kategori, orangtua, riwayat, transaksi
+    for modul in (anggaran, auth, dashboard, kategori, orangtua, riwayat, transaksi):
         app.register_blueprint(modul.bp)
 
     @app.route("/")

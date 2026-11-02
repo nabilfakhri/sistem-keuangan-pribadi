@@ -7,6 +7,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..db import get_db
 from ..models import kategori as m_kategori
 from ..models import transaksi as m_transaksi
+from ..services import anggaran as s_anggaran
 from ..services import ringkasan
 from ..security import role_required
 from ..utils import parse_jumlah
@@ -88,6 +89,8 @@ def simpan():
         return _form(db, errors, data)
     id_baru = m_transaksi.tambah(db, g.user["id_pengguna"], kat["id_kategori"], data["jenis_transaksi"],
                                  jumlah, data["tanggal"], data["keterangan"])
+    if data["jenis_transaksi"] == "pengeluaran":     # UC-01 alternative flow: cek batas anggaran (UC-09)
+        s_anggaran.evaluasi_notifikasi(db, g.user["id_pengguna"], kat["id_kategori"], data["tanggal"][:7])
     return redirect(url_for("transaksi.sukses", id_transaksi=id_baru))
 
 
@@ -116,6 +119,8 @@ def ubah(id_transaksi):
             return _form(db, errors, data, **kw)
         m_transaksi.ubah(db, id_transaksi, kat["id_kategori"], data["jenis_transaksi"], jumlah,
                          data["tanggal"], data["keterangan"])
+        if data["jenis_transaksi"] == "pengeluaran":
+            s_anggaran.evaluasi_notifikasi(db, g.user["id_pengguna"], kat["id_kategori"], data["tanggal"][:7])
         flash("Transaksi berhasil diperbarui.", "ok")
         return redirect(url_for("riwayat.index"))
     data = {"jenis_transaksi": t["jenis_transaksi"], "id_kategori": t["id_kategori"],

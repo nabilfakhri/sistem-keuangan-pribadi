@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Batas anggaran disimpan{% endblock %}
+{% block content %}
+<div class="center">
+  <div class="check">✓</div>
+  <h2 style="margin:0">Batas anggaran disimpan</h2>
+  <p class="muted">Anda akan diberi tahu saat pengeluaran kategori <b>{{ kat.nama_kategori }}</b> mendekati atau melebihi batas.</p>
+  <a class="btn" href="{{ url_for('anggaran.index', periode=periode) }}">Kembali ke anggaran</a>
+</div>
+{% endblock %}

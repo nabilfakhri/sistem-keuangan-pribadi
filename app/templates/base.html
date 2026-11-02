@@ -18,7 +18,7 @@
   {% if g.user.role == 'pengguna' %}
     <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if nav == 'dashboard' }}">Dashboard</a>
     <a href="{{ url_for('riwayat.index') }}" class="{{ 'active' if nav == 'riwayat' }}">Riwayat</a>
-    <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if nav == 'anggaran' }}">Anggaran</a>
+    <a href="{{ url_for('anggaran.index') }}" class="{{ 'active' if nav == 'anggaran' }}">Anggaran</a>
     <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if nav == 'laporan' }}">Laporan</a>
   {% else %}
     <a href="{{ url_for('orangtua.ringkasan') }}" class="active">Ringkasan</a>

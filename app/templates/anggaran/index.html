@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set nav = 'anggaran' %}
+{% block title %}Anggaran{% endblock %}
+{% block content %}
+<div class="appbar"><h1>Anggaran</h1></div>
+<form method="get" class="noprint"><label for="periode_v">Periode</label>
+  <select id="periode_v" name="periode" onchange="this.form.submit()">
+    {% for p in periode_list %}<option value="{{ p }}" {{ 'selected' if p == periode }}>{{ p }}</option>{% endfor %}</select></form>
+<form method="post" action="{{ url_for('anggaran.simpan') }}" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="periode" value="{{ periode }}">
+  <label for="id_kategori">Pilih kategori</label>
+  <select id="id_kategori" name="id_kategori">
+    <option value="">— Pilih kategori —</option>
+    {% for k in kategori %}<option value="{{ k.id_kategori }}" {{ 'selected' if data.id_kategori|string == k.id_kategori|string }}>{{ k.nama_kategori }}</option>{% endfor %}
+  </select>
+  {% if errors.id_kategori %}<div class="err">{{ errors.id_kategori }}</div>{% endif %}
+  <label for="batas">Batas anggaran periode {{ periode }} (Rp)</label>
+  <input id="batas" name="batas" inputmode="decimal" placeholder="300000" value="{{ data.batas or '' }}">
+  {% if errors.batas %}<div class="err">{{ errors.batas }}</div>{% endif %}
+  {% if errors.periode %}<div class="err">{{ errors.periode }}</div>{% endif %}
+  <button class="btn" type="submit">Simpan batas</button>
+</form>
+<h2>Status anggaran berjalan</h2>
+<div class="card">
+  {% for s in status %}
+  <div style="padding:8px 0;border-bottom:1px solid var(--line)">
+    <div class="row"><b>{{ s.nama_kategori }}</b><span class="muted">{{ s.terpakai|rupiah }} / {{ s.batas_anggaran|rupiah }}</span></div>
+    <div class="bar {{ s.kelas if s.kelas != 'ok' }}"><i style="width:{{ s.lebar }}%"></i></div>
+    <div class="row"><span class="muted">{{ s.persen }}% terpakai</span>
+      <span class="badge {{ s.kelas if s.kelas != 'ok' }}">{{ s.label }}</span></div>
+  </div>
+  {% else %}<p class="muted">Belum ada batas anggaran pada periode ini.</p>{% endfor %}
+</div>
+{% endblock %}
