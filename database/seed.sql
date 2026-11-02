@@ -31,6 +31,7 @@ INSERT INTO anggaran (id_pengguna, id_kategori, batas_anggaran, periode) VALUES
 (1, 3, 100000.00, '2026-01'),
 (1, 4, 250000.00, '2026-01');
 
+-- Catatan: notifikasi Makanan 80% pada data Modul 5 dihapus karena pemakaian riil Makanan hanya 34%
+-- (Rp102.000 dari Rp300.000). Notifikasi harus selaras dengan data transaksi.
 INSERT INTO notifikasi (id_anggaran, ambang_persen, pesan, status_dibaca) VALUES
-(1, 80, 'Pengeluaran kategori Makanan sudah mencapai 80% dari batas anggaran', 0),
 (4, 80, 'Pengeluaran kategori Tagihan sudah mencapai 90% dari batas anggaran', 0);
