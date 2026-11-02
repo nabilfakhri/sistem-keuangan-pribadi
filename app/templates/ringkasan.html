@@ -1,6 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Ringkasan{% endblock %}
+{% block title %}Ringkasan Keuangan Anak{% endblock %}
 {% block content %}
 <div class="appbar"><div><div class="sub">Halo, {{ g.user.nama }}</div><h1>Ringkasan Keuangan Anak</h1></div></div>
-<p class="muted">Anda berhasil masuk sebagai orang tua.</p>
+<div class="segment">
+  <a style="flex:1;text-decoration:none" href="{{ url_for('orangtua.ringkasan', mode='mingguan') }}"><label style="{{ 'border-color:var(--teal);background:#E3EFEA;font-weight:700' if mode == 'mingguan' }}">Mingguan</label></a>
+  <a style="flex:1;text-decoration:none" href="{{ url_for('orangtua.ringkasan', mode='bulanan') }}"><label style="{{ 'border-color:var(--teal);background:#E3EFEA;font-weight:700' if mode == 'bulanan' }}">Bulanan</label></a>
+</div>
+{% if data is none %}
+  <div class="card" style="margin-top:14px"><p class="muted">Data transaksi {{ anak.nama }} belum tersedia.</p></div>
+{% else %}
+<div class="saldo" style="margin-top:14px">
+  <div class="lbl">Saldo {{ anak.nama }}</div><div class="val">{{ data.saldo|rupiah }}</div>
+  <div class="stats">
+    <div class="stat"><div class="lbl">Pemasukan</div><div class="v">{{ data.pemasukan|rupiah }}</div></div>
+    <div class="stat"><div class="lbl">Pengeluaran</div><div class="v">{{ data.pengeluaran|rupiah }}</div></div>
+  </div>
+</div>
+<p class="muted">Periode {{ mode }}: {{ data.label }} · {{ data.n }} transaksi</p>
+<h2>Pengeluaran per kategori</h2>
+<div class="card">
+  {% for k in data.kategori %}<div class="item"><span>{{ k.nama_kategori }}</span><b class="amt out">{{ k.total|rupiah }}</b></div>
+  {% else %}<p class="muted">Tidak ada pengeluaran pada periode ini.</p>{% endfor %}
+</div>
+{% endif %}
+<p class="muted center">Tampilan ini hanya untuk melihat. Orang tua tidak dapat mengubah data transaksi.</p>
 {% endblock %}

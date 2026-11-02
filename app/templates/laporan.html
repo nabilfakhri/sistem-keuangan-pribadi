@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set nav = 'laporan' %}
+{% block title %}Laporan{% endblock %}
+{% block content %}
+<div class="appbar"><h1>Laporan</h1></div>
+<form method="get" class="noprint"><select name="periode" onchange="this.form.submit()" aria-label="Periode">
+  {% for p in periode_list %}<option value="{{ p }}" {{ 'selected' if p == periode }}>Periode {{ p }}</option>{% endfor %}</select></form>
+
+<h2>Laporan Pengeluaran per Kategori</h2>
+<p class="muted" style="margin-top:-4px">Pemilik: {{ g.user.nama }} · Periode: {{ periode }}</p>
+<div class="card">
+  <table class="tbl">
+    <thead><tr><th>Kategori</th><th class="r">Jumlah</th><th class="r">%</th><th class="r">Batas</th></tr></thead>
+    <tbody>
+      {% for b in baris %}
+      <tr><td>{{ b.nama_kategori }}<div class="bar"><i style="width:{{ b.persen }}%"></i></div></td>
+        <td class="r">{{ b.total|rupiah }}</td><td class="r">{{ b.persen }}%</td>
+        <td class="r">{{ b.batas|rupiah if b.batas else '—' }}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">Tidak ada pengeluaran pada periode ini.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot><tr><td>Total pengeluaran</td><td class="r">{{ total_keluar|rupiah }}</td><td></td><td></td></tr></tfoot>
+  </table>
+</div>
+<div class="grid2">
+  <div class="kpi"><div class="lbl">Total pemasukan</div><div class="v">{{ total.pemasukan|rupiah }}</div></div>
+  <div class="kpi"><div class="lbl">Selisih periode</div><div class="v">{{ total.saldo|rupiah }}</div></div>
+</div>
+<p class="muted" style="margin-top:12px">Pengeluaran bulan ini {{ total_keluar|rupiah }}, dari pemasukan {{ total.pemasukan|rupiah }}.</p>
+<button class="btn ghost noprint" type="button" onclick="window.print()">Cetak laporan</button>
+{% endblock %}
