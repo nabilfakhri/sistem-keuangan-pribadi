@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Transaksi baru{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('dashboard.index') }}">← Batal</a>
+<div class="appbar"><h1>Transaksi baru</h1></div>
+<form method="post" action="{{ url_for('transaksi.konfirmasi') }}" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Jenis transaksi</label>
+  <div class="segment">
+    <label><input type="radio" name="jenis_transaksi" value="pengeluaran" {{ 'checked' if data.jenis_transaksi == 'pengeluaran' }}><span>Pengeluaran</span></label>
+    <label><input type="radio" name="jenis_transaksi" value="pemasukan" {{ 'checked' if data.jenis_transaksi == 'pemasukan' }}><span>Pemasukan</span></label>
+  </div>
+  {% if errors.jenis_transaksi %}<div class="err">{{ errors.jenis_transaksi }}</div>{% endif %}
+
+  <label for="id_kategori">Kategori</label>
+  <select id="id_kategori" name="id_kategori">
+    <option value="">— Pilih kategori —</option>
+    {% for k in kategori %}
+    <option value="{{ k.id_kategori }}" data-jenis="{{ k.jenis_kategori }}" {{ 'selected' if data.id_kategori|string == k.id_kategori|string }}>{{ k.nama_kategori }}</option>
+    {% endfor %}
+  </select>
+  {% if errors.id_kategori %}<div class="err">{{ errors.id_kategori }}</div>{% endif %}
+
+  <label for="jumlah">Jumlah (Rp)</label>
+  <input id="jumlah" name="jumlah" inputmode="decimal" placeholder="28000" value="{{ data.jumlah or '' }}">
+  {% if errors.jumlah %}<div class="err">{{ errors.jumlah }}</div>{% endif %}
+
+  <label for="tanggal">Tanggal</label>
+  <input id="tanggal" type="date" name="tanggal" max="{{ hari_ini }}" value="{{ data.tanggal or '' }}">
+  {% if errors.tanggal %}<div class="err">{{ errors.tanggal }}</div>{% endif %}
+
+  <label for="keterangan">Keterangan (opsional)</label>
+  <input id="keterangan" name="keterangan" value="{{ data.keterangan or '' }}">
+  {% if errors.keterangan %}<div class="err">{{ errors.keterangan }}</div>{% endif %}
+
+  <button class="btn" type="submit">Lanjut ke konfirmasi</button>
+</form>
+<script>
+  // Peningkatan: tampilkan hanya kategori yang sesuai dengan jenis transaksi terpilih.
+  (function () {
+    var radios = document.querySelectorAll('input[name="jenis_transaksi"]');
+    var sel = document.getElementById('id_kategori');
+    function filter() {
+      var jenis = document.querySelector('input[name="jenis_transaksi"]:checked');
+      jenis = jenis ? jenis.value : '';
+      Array.prototype.forEach.call(sel.options, function (o) {
+        if (!o.value) return;
+        var cocok = !jenis || o.dataset.jenis === jenis;
+        o.hidden = !cocok; o.disabled = !cocok;
+        if (!cocok && o.selected) sel.value = '';
+      });
+    }
+    radios.forEach(function (r) { r.addEventListener('change', filter); });
+    filter();
+  })();
+</script>
+{% endblock %}

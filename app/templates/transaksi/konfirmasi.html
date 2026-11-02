@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Konfirmasi{% endblock %}
+{% block content %}
+<a class="back" href="#" onclick="history.back();return false;">← Ubah data</a>
+<div class="appbar"><h1>Konfirmasi</h1></div>
+<p class="muted">Periksa kembali data sebelum disimpan.</p>
+<div class="card">
+  <div class="item"><span class="muted">Jenis</span><b>{{ data.jenis_transaksi|capitalize }}</b></div>
+  <div class="item"><span class="muted">Kategori</span><b>{{ kat.nama_kategori }}</b></div>
+  <div class="item"><span class="muted">Jumlah</span><b>{{ data.jumlah|rupiah_teks }}</b></div>
+  <div class="item"><span class="muted">Tanggal</span><b>{{ data.tanggal }}</b></div>
+  <div class="item"><span class="muted">Keterangan</span><b>{{ data.keterangan or '—' }}</b></div>
+</div>
+<form method="post" action="{{ url_for('transaksi.simpan') }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for f in ['jenis_transaksi','id_kategori','jumlah','tanggal','keterangan'] %}
+  <input type="hidden" name="{{ f }}" value="{{ data[f] }}">{% endfor %}
+  <button class="btn" type="submit">Simpan transaksi</button>
+</form>
+{% endblock %}

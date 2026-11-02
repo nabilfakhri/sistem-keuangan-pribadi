@@ -2,6 +2,7 @@ from flask import Flask, redirect, render_template, url_for
 
 from . import db
 from .config import Config
+from .utils import parse_jumlah, rupiah
 from .security import csrf_token, muat_user, periksa_csrf
 
 
@@ -15,9 +16,11 @@ def create_app(test_config=None):
     app.before_request(muat_user)
     app.before_request(periksa_csrf)
     app.jinja_env.globals["csrf_token"] = csrf_token
+    app.jinja_env.filters["rupiah"] = rupiah
+    app.jinja_env.filters["rupiah_teks"] = lambda t: rupiah(parse_jumlah(t))
 
-    from .routes import auth, dashboard, kategori, orangtua
-    for modul in (auth, dashboard, kategori, orangtua):
+    from .routes import auth, dashboard, kategori, orangtua, transaksi
+    for modul in (auth, dashboard, kategori, orangtua, transaksi):
         app.register_blueprint(modul.bp)
 
     @app.route("/")

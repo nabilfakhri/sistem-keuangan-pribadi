@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Transaksi tersimpan{% endblock %}
+{% block content %}
+<div class="center">
+  <div class="check">✓</div>
+  <h2 style="margin:0">Transaksi tersimpan</h2>
+  <p class="muted">{{ t.nama_kategori }} · {{ t.jumlah|rupiah }} · {{ t.tanggal }}<br>
+     Saldo Anda sekarang <b>{{ saldo|rupiah }}</b>.</p>
+  <a class="btn" href="{{ url_for('dashboard.index') }}">Kembali ke dashboard</a>
+  <a class="btn ghost" href="{{ url_for('transaksi.baru') }}">Catat transaksi lagi</a>
+</div>
+{% endblock %}
