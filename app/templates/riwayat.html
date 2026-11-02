@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% set nav = 'riwayat' %}
+{% block title %}Riwayat transaksi{% endblock %}
+{% block content %}
+<div class="appbar"><h1>Riwayat transaksi</h1></div>
+<div class="card">
+  {% for t in daftar %}
+  <div class="item">
+    <div class="meta"><div class="cat">{{ t.nama_kategori }}</div>
+      <div class="tgl">{{ t.tanggal }}{% if t.keterangan %} · {{ t.keterangan }}{% endif %}</div>
+      <div class="actions">
+        <a class="btn ghost sm" href="{{ url_for('transaksi.ubah', id_transaksi=t.id_transaksi) }}">Ubah</a>
+        <form method="post" action="{{ url_for('transaksi.hapus', id_transaksi=t.id_transaksi) }}"
+              onsubmit="return confirm('Hapus transaksi ini?')">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn danger sm" type="submit">Hapus</button></form>
+      </div>
+    </div>
+    <div class="amt {{ 'out' if t.jenis_transaksi == 'pengeluaran' else 'in' }}">{{ '−' if t.jenis_transaksi == 'pengeluaran' else '+' }} {{ t.jumlah|rupiah }}</div>
+  </div>
+  {% else %}<p class="muted">Belum ada transaksi.</p>{% endfor %}
+</div>
+{% endblock %}

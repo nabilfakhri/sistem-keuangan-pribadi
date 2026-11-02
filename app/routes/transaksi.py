@@ -54,10 +54,12 @@ def validasi(db, id_pengguna, form):
     return errors, data, kat, jumlah
 
 
-def _form(db, errors, data):
+def _form(db, errors, data, aksi=None, judul="Transaksi baru", tombol="Lanjut ke konfirmasi", batal=None):
     return render_template("transaksi/form.html", errors=errors, data=data,
                            kategori=m_kategori.daftar(db, g.user["id_pengguna"]),
-                           hari_ini=date.today().isoformat())
+                           hari_ini=date.today().isoformat(),
+                           aksi=aksi or url_for("transaksi.konfirmasi"), judul=judul, tombol=tombol,
+                           batal=batal or url_for("dashboard.index"))
 
 
 @bp.route("/baru")
@@ -97,3 +99,37 @@ def sukses(id_transaksi):
     if t is None:
         abort(404)
     return render_template("transaksi/sukses.html", t=t, saldo=ringkasan.saldo(db, g.user["id_pengguna"]))
+
+
+@bp.route("/<int:id_transaksi>/ubah", methods=["GET", "POST"])
+@role_required("pengguna")
+def ubah(id_transaksi):
+    db = get_db()
+    t = m_transaksi.ambil(db, id_transaksi, g.user["id_pengguna"])
+    if t is None:
+        abort(404)
+    kw = dict(aksi=url_for("transaksi.ubah", id_transaksi=id_transaksi), judul="Ubah transaksi",
+              tombol="Simpan perubahan", batal=url_for("riwayat.index"))
+    if request.method == "POST":
+        errors, data, kat, jumlah = validasi(db, g.user["id_pengguna"], request.form)
+        if errors:
+            return _form(db, errors, data, **kw)
+        m_transaksi.ubah(db, id_transaksi, kat["id_kategori"], data["jenis_transaksi"], jumlah,
+                         data["tanggal"], data["keterangan"])
+        flash("Transaksi berhasil diperbarui.", "ok")
+        return redirect(url_for("riwayat.index"))
+    data = {"jenis_transaksi": t["jenis_transaksi"], "id_kategori": t["id_kategori"],
+            "jumlah": str(t["jumlah"]), "tanggal": t["tanggal"], "keterangan": t["keterangan"] or ""}
+    return _form(db, {}, data, **kw)
+
+
+@bp.route("/<int:id_transaksi>/hapus", methods=["POST"])
+@role_required("pengguna")
+def hapus(id_transaksi):
+    db = get_db()
+    t = m_transaksi.ambil(db, id_transaksi, g.user["id_pengguna"])
+    if t is None:
+        abort(404)
+    m_transaksi.hapus(db, id_transaksi)
+    flash("Transaksi berhasil dihapus.", "ok")
+    return redirect(url_for("riwayat.index"))

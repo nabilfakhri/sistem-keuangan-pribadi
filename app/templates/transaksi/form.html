@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Transaksi baru{% endblock %}
+{% block title %}{{ judul }}{% endblock %}
 {% block content %}
-<a class="back" href="{{ url_for('dashboard.index') }}">← Batal</a>
-<div class="appbar"><h1>Transaksi baru</h1></div>
-<form method="post" action="{{ url_for('transaksi.konfirmasi') }}" novalidate>
+<a class="back" href="{{ batal }}">← Batal</a>
+<div class="appbar"><h1>{{ judul }}</h1></div>
+<form method="post" action="{{ aksi }}" novalidate>
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
   <label>Jenis transaksi</label>
   <div class="segment">
@@ -33,7 +33,7 @@
   <input id="keterangan" name="keterangan" value="{{ data.keterangan or '' }}">
   {% if errors.keterangan %}<div class="err">{{ errors.keterangan }}</div>{% endif %}
 
-  <button class="btn" type="submit">Lanjut ke konfirmasi</button>
+  <button class="btn" type="submit">{{ tombol }}</button>
 </form>
 <script>
   // Peningkatan: tampilkan hanya kategori yang sesuai dengan jenis transaksi terpilih.
