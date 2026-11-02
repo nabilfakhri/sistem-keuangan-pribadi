@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Kelola Kategori{% endblock %}
+{% block content %}
+<div class="appbar"><div><div class="sub">Pengaturan</div><h1>Kelola Kategori</h1></div></div>
+<a class="btn" style="margin-top:0" href="{{ url_for('kategori.baru') }}">+ Kategori baru</a>
+<div class="card" style="margin-top:14px">
+  {% for k in daftar %}
+  <div class="item">
+    <div class="meta"><div class="cat">{{ k.nama_kategori }}</div>
+      <div class="tgl">{{ k.jenis_kategori|capitalize }} · dipakai {{ k.jml_transaksi }} transaksi</div></div>
+    <div class="actions">
+      <a class="btn ghost sm" href="{{ url_for('kategori.ubah', id_kategori=k.id_kategori) }}">Ubah</a>
+      <form method="post" action="{{ url_for('kategori.hapus', id_kategori=k.id_kategori) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn danger sm" type="submit">Hapus</button></form>
+    </div>
+  </div>
+  {% else %}<p class="muted">Belum ada kategori.</p>{% endfor %}
+</div>
+<a class="back" href="{{ url_for('dashboard.index') }}">← Kembali ke dashboard</a>
+{% endblock %}

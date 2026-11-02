@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ judul }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('kategori.index') }}">← Batal</a>
+<div class="appbar"><h1>{{ judul }}</h1></div>
+<form method="post" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label for="nama_kategori">Nama kategori</label>
+  <input id="nama_kategori" name="nama_kategori" value="{{ data.nama_kategori or '' }}" maxlength="80">
+  {% if errors.nama_kategori %}<div class="err">{{ errors.nama_kategori }}</div>{% endif %}
+  <label for="jenis_kategori">Jenis</label>
+  <select id="jenis_kategori" name="jenis_kategori">
+    <option value="pengeluaran" {{ 'selected' if data.jenis_kategori == 'pengeluaran' }}>Pengeluaran</option>
+    <option value="pemasukan" {{ 'selected' if data.jenis_kategori == 'pemasukan' }}>Pemasukan</option>
+  </select>
+  {% if errors.jenis_kategori %}<div class="err">{{ errors.jenis_kategori }}</div>{% endif %}
+  <button class="btn" type="submit">Simpan kategori</button>
+</form>
+{% endblock %}

@@ -6,4 +6,5 @@
   <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">Keluar</button></form>
 </div>
 <p class="muted">Anda berhasil masuk.</p>
+<a class="btn ghost" href="{{ url_for('kategori.index') }}">Kelola kategori</a>
 {% endblock %}

@@ -16,8 +16,8 @@ def create_app(test_config=None):
     app.before_request(periksa_csrf)
     app.jinja_env.globals["csrf_token"] = csrf_token
 
-    from .routes import auth, dashboard, orangtua
-    for modul in (auth, dashboard, orangtua):
+    from .routes import auth, dashboard, kategori, orangtua
+    for modul in (auth, dashboard, kategori, orangtua):
         app.register_blueprint(modul.bp)
 
     @app.route("/")
