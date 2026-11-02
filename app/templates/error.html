@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ kode }}{% endblock %}
+{% block content %}
+<div class="center" style="padding-top:80px">
+  <div style="font-family:var(--serif);font-size:2.4rem;font-weight:700">{{ kode }}</div>
+  <p>{{ pesan }}</p>
+  <a class="btn ghost" href="{{ url_for('auth.login') }}">Kembali</a>
+</div>
+{% endblock %}

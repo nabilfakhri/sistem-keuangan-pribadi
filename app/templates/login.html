@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block content %}
+<div style="padding-top:56px">
+  <div class="center" style="margin-bottom:26px">
+    <div style="font-family:var(--serif);font-weight:700;font-size:1.7rem">Buku</div>
+    <div class="muted">Pencatatan keuangan pribadi</div>
+  </div>
+  <form method="post" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Masuk sebagai</label>
+    <div class="segment">
+      <label><input type="radio" name="peran" value="pengguna" {{ 'checked' if peran == 'pengguna' }}><span>Pengguna</span></label>
+      <label><input type="radio" name="peran" value="orang_tua" {{ 'checked' if peran == 'orang_tua' }}><span>Orang Tua</span></label>
+    </div>
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" value="{{ email }}" autocomplete="username">
+    <label for="password">Kata sandi</label>
+    <input id="password" type="password" name="password" autocomplete="current-password">
+    <button class="btn" type="submit">Masuk</button>
+  </form>
+</div>
+{% endblock %}

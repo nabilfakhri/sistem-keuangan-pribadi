@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% set nav = 'dashboard' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="appbar"><div><div class="sub">Halo, {{ g.user.nama }}</div><h1>Dashboard</h1></div>
+  <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">Keluar</button></form>
+</div>
+<p class="muted">Anda berhasil masuk.</p>
+{% endblock %}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Buku{% endblock %} — Pencatatan Keuangan Pribadi</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+{% if g.user %}
+<nav class="nav">
+  {% if g.user.role == 'pengguna' %}
+    <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if nav == 'dashboard' }}">Dashboard</a>
+    <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if nav == 'riwayat' }}">Riwayat</a>
+    <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if nav == 'anggaran' }}">Anggaran</a>
+    <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if nav == 'laporan' }}">Laporan</a>
+  {% else %}
+    <a href="{{ url_for('orangtua.ringkasan') }}" class="active">Ringkasan</a>
+    <form method="post" action="{{ url_for('auth.logout') }}" style="flex:1;display:flex">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit">Keluar</button>
+    </form>
+  {% endif %}
+</nav>
+{% endif %}
+</body>
+</html>
