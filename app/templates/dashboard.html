@@ -3,9 +3,48 @@
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <div class="appbar"><div><div class="sub">Halo, {{ g.user.nama }}</div><h1>Dashboard</h1></div>
-  <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">Keluar</button></form>
+  <div style="display:flex;gap:10px;align-items:center">
+    <a class="gear" href="{{ url_for('kategori.index') }}">Pengaturan</a>
+    <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">Keluar</button></form>
+  </div>
 </div>
-<p class="muted">Anda berhasil masuk.</p>
-<a class="btn" href="{{ url_for('transaksi.baru') }}">+ Transaksi baru</a>
-<a class="btn ghost" href="{{ url_for('kategori.index') }}">Kelola kategori</a>
+
+<div class="saldo">
+  <div class="lbl">Saldo saat ini</div>
+  <div class="val">{{ saldo|rupiah }}</div>
+  <div class="stats">
+    <div class="stat"><div class="lbl">Pemasukan ({{ periode }})</div><div class="v">{{ total.pemasukan|rupiah }}</div></div>
+    <div class="stat"><div class="lbl">Pengeluaran ({{ periode }})</div><div class="v">{{ total.pengeluaran|rupiah }}</div></div>
+  </div>
+</div>
+<a class="btn" style="margin:0 0 12px" href="{{ url_for('transaksi.baru') }}">+ Transaksi baru</a>
+
+<form method="get" class="noprint"><select name="periode" onchange="this.form.submit()" aria-label="Periode">
+  {% for p in periode_list %}<option value="{{ p }}" {{ 'selected' if p == periode }}>Periode {{ p }}</option>{% endfor %}</select></form>
+<div class="grid2" style="margin-top:10px">
+  <div class="kpi"><div class="lbl">Transaksi periode ini</div><div class="v">{{ jml }}</div></div>
+  <div class="kpi"><div class="lbl">Selisih periode ini</div><div class="v">{{ total.saldo|rupiah }}</div></div>
+</div>
+
+{% if notif or perhatian %}
+<h2>Perlu perhatian</h2>
+{% for n in notif %}
+<div class="flash warn row"><span>{{ n.pesan }}</span>
+  <form method="post" action="{{ url_for('anggaran.baca', id_notifikasi=n.id_notifikasi) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">Tandai dibaca</button></form></div>
+{% endfor %}
+{% for s in perhatian %}
+<div class="card"><div class="row"><b>{{ s.nama_kategori }}</b><span class="badge {{ s.kelas }}">{{ s.label }}</span></div>
+  <div class="bar {{ s.kelas }}"><i style="width:{{ s.lebar }}%"></i></div>
+  <div class="muted">{{ s.terpakai|rupiah }} dari {{ s.batas_anggaran|rupiah }} ({{ s.persen }}%)</div></div>
+{% endfor %}
+{% endif %}
+
+<div class="row"><h2>Transaksi terbaru</h2><a class="muted" href="{{ url_for('riwayat.index') }}">Lihat semua</a></div>
+<div class="card">
+  {% for t in terbaru %}
+  <div class="item"><div class="meta"><div class="cat">{{ t.nama_kategori }}</div>
+    <div class="tgl">{{ t.tanggal }}{% if t.keterangan %} · {{ t.keterangan }}{% endif %}</div></div>
+    <div class="amt {{ 'out' if t.jenis_transaksi == 'pengeluaran' else 'in' }}">{{ '−' if t.jenis_transaksi == 'pengeluaran' else '+' }} {{ t.jumlah|rupiah }}</div></div>
+  {% else %}<p class="muted">Belum ada transaksi.</p>{% endfor %}
+</div>
 {% endblock %}
