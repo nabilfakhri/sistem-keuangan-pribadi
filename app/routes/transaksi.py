@@ -1,6 +1,7 @@
 """Core module — UC-01 Mencatat Transaksi (FR-01).
 Alur: Input (form) -> Validation -> Konfirmasi -> Processing -> Database -> Output (halaman sukses)."""
 import re
+import sqlite3
 from datetime import date
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
@@ -86,9 +87,21 @@ def baru():
     return _form(get_db(), {}, data)
 
 
+def _gagal_database():
+    """UC-01 Exception: koneksi database bermasalah. Data form dipertahankan agar tidak perlu mengetik ulang."""
+    return render_template("transaksi/gagal.html", data=request.form), 503
+
+
 @bp.route("/konfirmasi", methods=["POST"])
 @role_required("pengguna")
 def konfirmasi():
+    try:
+        return _konfirmasi()
+    except sqlite3.Error:
+        return _gagal_database()
+
+
+def _konfirmasi():
     db = get_db()
     errors, data, kat, _ = validasi(db, g.user["id_pengguna"], request.form)
     if errors:
@@ -99,6 +112,13 @@ def konfirmasi():
 @bp.route("/simpan", methods=["POST"])
 @role_required("pengguna")
 def simpan():
+    try:
+        return _simpan()
+    except sqlite3.Error:
+        return _gagal_database()
+
+
+def _simpan():
     db = get_db()
     errors, data, kat, jumlah = validasi(db, g.user["id_pengguna"], request.form)
     if errors:                                   # validasi ulang di server sebelum menyimpan

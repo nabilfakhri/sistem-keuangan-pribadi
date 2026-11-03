@@ -1,3 +1,5 @@
+import sqlite3
+
 from flask import Flask, redirect, render_template, url_for
 
 from . import db
@@ -29,6 +31,11 @@ def create_app(test_config=None):
 
     def _error(kode, pesan):
         return render_template("error.html", kode=kode, pesan=pesan), kode
+
+    @app.errorhandler(sqlite3.Error)
+    def edb(e):
+        app.logger.error("Kesalahan database: %s", e)
+        return _error(503, "Terjadi masalah pada database. Silakan coba lagi beberapa saat.")
 
     @app.errorhandler(400)
     def e400(e):

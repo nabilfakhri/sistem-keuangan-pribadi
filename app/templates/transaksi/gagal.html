@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Transaksi gagal disimpan{% endblock %}
+{% block content %}
+<div class="appbar"><h1>Transaksi gagal disimpan</h1></div>
+<div class="flash error">Transaksi gagal disimpan karena database tidak dapat diakses. Data yang Anda isi tidak hilang; silakan coba simpan lagi.</div>
+<div class="card">
+  <div class="item"><span class="muted">Jumlah</span><b>{{ data.get('jumlah', '') }}</b></div>
+  <div class="item"><span class="muted">Tanggal</span><b>{{ data.get('tanggal', '') }}</b></div>
+  <div class="item"><span class="muted">Keterangan</span><b>{{ data.get('keterangan') or '—' }}</b></div>
+</div>
+<form method="post" action="{{ url_for('transaksi.simpan') }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for f in ['jenis_transaksi','id_kategori','jumlah','tanggal','keterangan'] %}
+  <input type="hidden" name="{{ f }}" value="{{ data.get(f, '') }}">{% endfor %}
+  <button class="btn" type="submit">Coba simpan lagi</button>
+</form>
+<a class="btn ghost" href="{{ url_for('dashboard.index') }}">Kembali ke dashboard</a>
+{% endblock %}
