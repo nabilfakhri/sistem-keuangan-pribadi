@@ -43,6 +43,23 @@ L.append("Validasi tersedia                    : " + str("Jumlah harus lebih bes
 L.append("Core module tersedia                 : " + str("saldo 2596000 -> 2568000" in semua))
 tulis("m8_k1.txt", L)
 
+# ---------- Kegiatan 2 — Integrasi master data ----------
+L = []
+c = app.test_client(); login(c)
+opsi = lambda: re.findall(r'<option value="(\d+)" data-jenis="(\w+)"[^>]*>([^<]+)</option>', c.get("/transaksi/baru").get_data(as_text=True))
+L.append("Opsi kategori pada form transaksi (dari tabel kategori): " + str([(i, n) for i, j, n in opsi()]))
+tk = tok(c.get("/kategori/baru").get_data(as_text=True))
+c.post("/kategori/baru", data={"_csrf": tk, "nama_kategori": "Kesehatan", "jenis_kategori": "pengeluaran"})
+baru = [(i, n) for i, j, n in opsi() if n == "Kesehatan"]
+L.append(f"Setelah menambah kategori 'Kesehatan' lewat menu Kelola Kategori, opsi baru muncul di form transaksi: {baru}")
+t = tok(c.get("/transaksi/baru").get_data(as_text=True))
+r = c.post("/transaksi/simpan", data={"_csrf": t, "jenis_transaksi": "pengeluaran", "id_kategori": baru[0][0], "jumlah": "45000", "tanggal": "2026-01-22", "keterangan": "Beli obat"})
+L.append(f"Transaksi dengan kategori baru disimpan: HTTP {r.status_code}; baris DB: {q('select t.id_transaksi, k.nama_kategori, t.jumlah from transaksi t join kategori k using(id_kategori) order by t.id_transaksi desc limit 1')[0]}")
+L.append("Tidak ada data kategori yang diketik ulang pada form transaksi (pengguna memilih dari daftar, tersimpan sebagai id_kategori / foreign key).")
+tulis("m8_k2.txt", L)
+with app.app_context():
+    init_db()
+
 # ---------- Kegiatan 4 / LKM 8.2 — Business rule ----------
 L = []
 c = app.test_client(); login(c); t = tok(c.get("/transaksi/baru").get_data(as_text=True))
