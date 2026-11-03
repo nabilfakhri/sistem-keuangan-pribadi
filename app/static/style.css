@@ -60,7 +60,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-of
 table.tbl{width:100%;border-collapse:collapse;font-size:.85rem}
 table.tbl th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:6px 4px}
 table.tbl td{padding:8px 4px;border-bottom:1px solid var(--line)}
-table.tbl td.r,table.tbl th.r{text-align:right}
+table.tbl td.r,table.tbl th.r{text-align:right;white-space:nowrap}
 table.tbl tfoot td{font-weight:700;border-bottom:0}
 .center{text-align:center}
 .check{width:64px;height:64px;border-radius:50%;background:var(--teal);color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;margin:40px auto 14px}
