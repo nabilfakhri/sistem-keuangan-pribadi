@@ -3,6 +3,10 @@ import re
 from decimal import Decimal, InvalidOperation
 
 
+JUMLAH_MAKS = Decimal("9999999999.99")   # kapasitas kolom DECIMAL(12,2)
+PESAN_MAKS = "Jumlah melebihi batas maksimum Rp 9.999.999.999,99."
+
+
 def rupiah(nilai):
     """12345678 -> 'Rp 12.345.678' (desimal hanya ditampilkan jika ada)."""
     if nilai is None:

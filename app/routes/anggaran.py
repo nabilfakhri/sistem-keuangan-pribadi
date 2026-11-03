@@ -6,7 +6,7 @@ from ..models import kategori as m_kategori
 from ..models import notifikasi as m_notif
 from ..security import role_required
 from ..services import anggaran as s_anggaran
-from ..utils import parse_jumlah
+from ..utils import JUMLAH_MAKS, PESAN_MAKS, parse_jumlah
 
 bp = Blueprint("anggaran", __name__, url_prefix="/anggaran")
 
@@ -46,6 +46,8 @@ def simpan():
         errors["batas"] = "Batas anggaran harus berupa angka."
     elif batas <= 0:
         errors["batas"] = "Batas anggaran harus lebih besar dari 0."
+    elif batas > JUMLAH_MAKS:
+        errors["batas"] = PESAN_MAKS
     if len(periode) != 7 or periode[4] != "-":
         errors["periode"] = "Periode tidak valid."
     if errors:

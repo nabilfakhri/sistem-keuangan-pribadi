@@ -11,7 +11,7 @@ from ..models import transaksi as m_transaksi
 from ..services import anggaran as s_anggaran
 from ..services import ringkasan
 from ..security import role_required
-from ..utils import parse_jumlah
+from ..utils import JUMLAH_MAKS, PESAN_MAKS, parse_jumlah
 
 bp = Blueprint("transaksi", __name__, url_prefix="/transaksi")
 
@@ -51,6 +51,8 @@ def validasi(db, id_pengguna, form):
         errors["jumlah"] = "Jumlah harus berupa angka."
     elif jumlah <= 0:                                               # BR-02
         errors["jumlah"] = "Jumlah harus lebih besar dari 0."
+    elif jumlah > JUMLAH_MAKS:
+        errors["jumlah"] = PESAN_MAKS
 
     tanggal = form.get("tanggal", "").strip()
     if not tanggal:
