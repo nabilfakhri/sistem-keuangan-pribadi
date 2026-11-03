@@ -11,10 +11,12 @@ def ambil(db, id_kategori, id_pengguna):
 
 
 def nama_sudah_ada(db, id_pengguna, nama, kecuali_id=None):
-    row = db.execute(
-        "SELECT id_kategori FROM kategori WHERE id_pengguna = ? AND nama_kategori = ? AND id_kategori IS NOT ?",
-        (id_pengguna, nama, kecuali_id)).fetchone()
-    return row is not None
+    """Pengecekan nama kembar tanpa membedakan huruf besar/kecil ('Makanan' = 'makanan')."""
+    baru = nama.casefold()
+    for r in db.execute("SELECT id_kategori, nama_kategori FROM kategori WHERE id_pengguna = ?", (id_pengguna,)):
+        if r["id_kategori"] != kecuali_id and r["nama_kategori"].casefold() == baru:
+            return True
+    return False
 
 
 def tambah(db, id_pengguna, nama, jenis):
