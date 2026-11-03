@@ -1,4 +1,5 @@
 """Fungsi bantu: format rupiah dan pembacaan angka dari form."""
+import re
 from decimal import Decimal, InvalidOperation
 
 
@@ -18,8 +19,21 @@ def rupiah(nilai):
 
 
 def parse_jumlah(teks):
-    """Mengubah teks dari form menjadi Decimal. Mengembalikan None jika bukan angka."""
-    try:
-        return Decimal(teks.strip())
-    except (InvalidOperation, AttributeError):
+    """Mengubah teks dari form menjadi Decimal. Mengembalikan None jika bukan angka.
+    Menerima format Indonesia: '28.000' (ribuan), '1.234,56' (ribuan + desimal), '12,5' (desimal), 'Rp 5000'."""
+    if teks is None:
         return None
+    t = teks.strip().replace("Rp", "").replace("rp", "").replace(" ", "")
+    if not t:
+        return None
+    if "," in t and "." in t:
+        t = t.replace(".", "").replace(",", ".")          # 1.234,56 -> 1234.56
+    elif "." in t and re.fullmatch(r"\d{1,3}(\.\d{3})+", t):
+        t = t.replace(".", "")                            # 28.000 -> 28000
+    elif "," in t:
+        t = t.replace(",", ".")                           # 12,5 -> 12.5
+    try:
+        d = Decimal(t)
+    except InvalidOperation:
+        return None
+    return d if d.is_finite() else None                   # tolak NaN / Infinity
