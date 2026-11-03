@@ -1,5 +1,6 @@
 """Core module — UC-01 Mencatat Transaksi (FR-01).
 Alur: Input (form) -> Validation -> Konfirmasi -> Processing -> Database -> Output (halaman sukses)."""
+import re
 from datetime import date
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
@@ -13,6 +14,17 @@ from ..security import role_required
 from ..utils import parse_jumlah
 
 bp = Blueprint("transaksi", __name__, url_prefix="/transaksi")
+
+
+def _tanggal_valid(teks):
+    """Hanya format TTTT-BB-HH dan tanggal kalender yang benar (mis. 2026-02-30 ditolak)."""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", teks):
+        return False
+    try:
+        date.fromisoformat(teks)
+    except ValueError:
+        return False
+    return True
 
 
 def validasi(db, id_pengguna, form):
@@ -43,7 +55,9 @@ def validasi(db, id_pengguna, form):
     tanggal = form.get("tanggal", "").strip()
     if not tanggal:
         errors["tanggal"] = "Tanggal wajib diisi."
-    elif tanggal > date.today().isoformat():                        # BR-03
+    elif not _tanggal_valid(tanggal):
+        errors["tanggal"] = "Tanggal tidak valid. Gunakan format TTTT-BB-HH."
+    elif date.fromisoformat(tanggal) > date.today():                # BR-03
         errors["tanggal"] = "Tanggal tidak boleh di masa depan."
 
     keterangan = form.get("keterangan", "").strip()
