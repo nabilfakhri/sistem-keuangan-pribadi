@@ -42,7 +42,7 @@ def init_db():
             db.executescript(f.read())
     for email, (tabel, sandi) in AKUN_DEMO.items():
         db.execute(f"UPDATE {tabel} SET password = ? WHERE email = ?",
-                   (generate_password_hash(sandi), email))
+                   (generate_password_hash(sandi, method="pbkdf2:sha256"), email))
     db.commit()
 
 
